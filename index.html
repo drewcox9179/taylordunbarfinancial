@@ -677,10 +677,9 @@
                         Fill out the form below and I'll get back to you personally. Prefer to text or email instead? Use the quick buttons under the form.
                     </p>
 
-                    <form name="contact" method="POST" action="/thank-you.html" data-netlify="true" netlify-honeypot="bot-field" class="space-y-4">
-                        <input type="hidden" name="form-name" value="contact">
+                    <form id="contact-form" name="contact" method="POST" action="https://formspree.io/f/xyejyjjp" class="space-y-4">
                         <p class="hidden" aria-hidden="true">
-                            <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+                            <label>Don't fill this out if you're human: <input name="_gotcha" tabindex="-1" autocomplete="off"></label>
                         </p>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -837,7 +836,7 @@
                 <p><strong>What I collect.</strong> When you use the contact form, I collect the details you choose to share: your name, your phone number or email, the topic you'd like to discuss, and any notes you add.</p>
                 <p><strong>How I use it.</strong> I use this information only to respond to your request, schedule a conversation, and follow up about what you asked. I do not sell your personal information.</p>
                 <p><strong>Text and email.</strong> By submitting the form, you agree that I may contact you by phone, text, or email about your request. Message and data rates may apply to texts. You can ask me to stop contacting you at any time.</p>
-                <p><strong>Third-party services.</strong> This site is hosted on Netlify, which processes form submissions on my behalf. It may also load third-party services such as Google Fonts and an embedded Google Form, which have their own privacy practices.</p>
+                <p><strong>Third-party services.</strong> This site is hosted on Cloudflare, and form submissions are processed on my behalf by Formspree. It may also load third-party services such as Google Fonts and an embedded Google Form, which have their own privacy practices.</p>
                 <p><strong>Sensitive information.</strong> Please do not enter Social Security numbers, bank details, or health information in the contact form.</p>
                 <p><strong>Questions.</strong> Contact me at <a href="mailto:taylor.dunbar@primerica.com" class="underline text-plum-700 font-semibold">taylor.dunbar@primerica.com</a> or (228) 363-0157 to ask about, correct, or delete information you've sent me.</p>
             </div>
@@ -1082,4 +1081,33 @@
         });
     </script>
 
+
+    <script>
+        // Formspree submit via fetch; redirects to /thank-you.html on success
+        (function () {
+            var form = document.getElementById('contact-form');
+            if (!form) return;
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var btn = form.querySelector('button[type="submit"]');
+                var fb = document.getElementById('contact-feedback');
+                var label = btn.textContent;
+                btn.disabled = true; btn.textContent = 'Sending...';
+                fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: { 'Accept': 'application/json' }
+                }).then(function (r) {
+                    if (r.ok) { window.location.href = '/thank-you.html'; return; }
+                    throw new Error('bad status');
+                }).catch(function () {
+                    btn.disabled = false; btn.textContent = label;
+                    if (fb) {
+                        fb.textContent = 'Something went wrong sending that. Please call or text (228) 363-0157, or email taylor.dunbar@primerica.com.';
+                        fb.classList.remove('hidden');
+                    }
+                });
+            });
+        })();
+    </script>
 </body></html>
